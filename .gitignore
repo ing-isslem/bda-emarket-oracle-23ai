@@ -1,0 +1,33 @@
+# OS/editor
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+*.bak
+
+# Secrets
+.env
+*.env
+secrets/
+passwords.txt
+
+# Oracle physical files / backups / generated data
+*.dbf
+*.ctl
+*.log
+*.arc
+*.dmp
+*.bkp
+*.bak
+*.img
+*.trc
+*.trm
+oradata/
+fast-reco-area/
+FRA/
+
+# Large generated artifacts
+*.zip
+*.tar
+*.tar.gz
+*.mp4

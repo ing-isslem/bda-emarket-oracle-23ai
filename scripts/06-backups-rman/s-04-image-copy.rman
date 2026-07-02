@@ -1,0 +1,27 @@
+# Descripcion: Genera un image copy del datafile users en la FRA  y valida su existencia
+
+
+RUN {
+    # Canal de respaldo
+    ALLOCATE CHANNEL c1 DEVICE TYPE DISK;
+
+    # Image copy del datafile users 
+    BACKUP AS COPY TABLESPACE users
+        TAG 'IMG_COPY_USERS_FRA';
+
+
+    # Liberar canal
+    RELEASE CHANNEL c1;
+}
+
+
+# Validación del image copy generado
+
+
+LIST DATAFILECOPY ALL;
+
+
+
+# rman target / cmdfile=s-xx-image-copy-system.rman
+
+

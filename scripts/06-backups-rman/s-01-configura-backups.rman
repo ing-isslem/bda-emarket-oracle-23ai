@@ -1,0 +1,21 @@
+# @Autor: Javier
+# @Descripción: Configura RMAN para la estrategia de backups del proyecto eMARKET
+
+# Política de retención por ventana de tiempo (14 días)
+CONFIGURE RETENTION POLICY TO RECOVERY WINDOW OF 14 DAYS;
+
+# Todos los backups a DISCO (usará la FRA por default)
+CONFIGURE DEFAULT DEVICE TYPE TO DISK;
+
+# Aseguramos BACKUPSET como tipo de backup
+CONFIGURE DEVICE TYPE DISK PARALLELISM 1 BACKUP TYPE TO BACKUPSET;
+
+# Canal genérico: FORMATO sin ruta → FRA
+CONFIGURE CHANNEL DEVICE TYPE DISK FORMAT '%U';
+
+# Controlfile + SPFILE en FRA (autobackup)
+CONFIGURE CONTROLFILE AUTOBACKUP ON;
+CONFIGURE CONTROLFILE AUTOBACKUP FORMAT FOR DEVICE TYPE DISK CLEAR;
+
+
+SHOW ALL;

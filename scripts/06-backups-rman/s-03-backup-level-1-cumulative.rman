@@ -1,0 +1,9 @@
+# @Autor: Javier / HDM
+# @Descripción: Backup incremental nivel 1 CUMULATIVO diario de la CDB
+
+RUN {
+  BACKUP INCREMENTAL LEVEL 1 CUMULATIVE
+    DATABASE
+    PLUS ARCHIVELOG
+    TAG 'EMARKET_L1_CUM';
+}

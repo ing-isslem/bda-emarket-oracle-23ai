@@ -1,0 +1,9 @@
+# @Autor: Javier
+# @Descripción: Backup incremental nivel 0 (equivalente a full) de toda la CDB
+
+RUN {
+  BACKUP INCREMENTAL LEVEL 0
+    DATABASE
+    PLUS ARCHIVELOG
+    TAG 'EMARKET_L0';
+}
