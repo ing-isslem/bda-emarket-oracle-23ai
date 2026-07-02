@@ -1,82 +1,97 @@
 # eMARKET Oracle 23ai Database Administration Project
 
-Proyecto académico de Bases de Datos Avanzadas enfocado en el diseño lógico, diseño físico e implementación de una base de datos Oracle Database 23ai Free para el caso de estudio **eMARKET**, una plataforma de venta de productos mediante subastas.
+Academic project for an Advanced Databases course, focused on the logical design, physical design, and implementation of an Oracle Database 23ai Free database for the **eMARKET** case study, an auction-based product marketplace.
 
-El proyecto implementa una arquitectura Oracle Multitenant con separación funcional en dos PDBs: `PDB_PRODUCTOS` y `PDB_COMPRAS`. La solución incluye scripts de creación de CDB/PDBs, tablespaces por módulo y capa de almacenamiento, usuarios con privilegios mínimos, DDL por dominio, carga inicial de datos, simulación de actividad diaria, configuración de FRA/ARCHIVELOG, respaldos RMAN y consultas de validación al diccionario de datos.
+The project implements an Oracle Multitenant architecture with functional separation into two PDBs: `PDB_PRODUCTOS` and `PDB_COMPRAS`. The solution includes scripts for CDB/PDB creation, module-based tablespaces, storage tier design, users with minimum required privileges, domain-specific DDL, initial data loading, daily activity simulation, FRA/ARCHIVELOG configuration, RMAN backups, and validation queries using Oracle data dictionary views.
 
-## Objetivo
+## Objective
 
-Modelar e implementar una base de datos para eMARKET considerando modularización funcional, diseño físico por tablespaces, manejo de LOBs para contenido multimedia, separación de datos sensibles, estrategia de respaldos y validación de configuración mediante vistas del diccionario de datos.
+To model and implement a database for eMARKET, considering functional modularization, physical design through tablespaces, LOB handling for multimedia content, separation of sensitive data, backup strategy, and configuration validation through Oracle data dictionary views.
 
-## Arquitectura funcional
+## Functional Architecture
 
-| Módulo | PDB | Usuario owner | Responsabilidad |
+| Module | PDB | Owner User | Responsibility |
 |---|---|---|---|
-| productos | `PDB_PRODUCTOS` | `usr_productos` | Usuarios, compradores, vendedores, productos, fotos, categorías, status, históricos, subastas y ofertas. |
-| compras | `PDB_COMPRAS` | `usr_compras` | Órdenes de compra, pagos, facturación, tarjetas, bancos, paquetería, monitoreo de envíos y reseñas. |
+| productos | `PDB_PRODUCTOS` | `usr_productos` | Users, buyers, sellers, products, photos, categories, statuses, status history, auctions, and offers. |
+| compras | `PDB_COMPRAS` | `usr_compras` | Purchase orders, payments, invoices, cards, banks, shipping companies, shipment tracking, and reviews. |
 
-## Diseño físico
+## Physical Design
 
-El diseño físico separa datos, índices y LOBs en tablespaces específicos por módulo. La estructura sigue una lógica de storage tiers:
+The physical design separates data, indexes, and LOBs into module-specific tablespaces. The structure follows a storage tier strategy:
 
-| Módulo | Tablespace | Uso principal |
+| Module | Tablespace | Main Purpose |
 |---|---|---|
-| productos | `productos_c0_data_tbs` | Tablas OLTP del módulo productos. |
-| productos | `productos_c0_idx_tbs` | Índices PK/FK y búsquedas frecuentes. |
-| productos | `productos_c2_lob_tbs` | BLOBs de fotos y video. |
-| compras | `compras_c0_data_tbs` | Tablas OLTP del módulo compras. |
-| compras | `compras_c0_idx_tbs` | Índices del módulo compras. |
-| compras | `compras_c2_lob_tbs` | LOBs asociados a facturación u objetos grandes. |
+| productos | `productos_c0_data_tbs` | OLTP tables for the products module. |
+| productos | `productos_c0_idx_tbs` | PK/FK indexes and frequently used search indexes. |
+| productos | `productos_c2_lob_tbs` | BLOB data for photos and video content. |
+| compras | `compras_c0_data_tbs` | OLTP tables for the purchases module. |
+| compras | `compras_c0_idx_tbs` | Indexes for the purchases module. |
+| compras | `compras_c2_lob_tbs` | LOB data related to invoices or large objects. |
 
-## Estrategia de respaldos
+## Backup Strategy
 
-La estrategia documentada usa RMAN con un ciclo semanal:
+The documented backup strategy uses RMAN with a weekly cycle:
 
-- Backup incremental nivel 0 el domingo.
-- Backups incrementales nivel 1 cumulativos de lunes a sábado.
+- Level 0 incremental backup on Sunday.
+- Level 1 cumulative incremental backups from Monday to Saturday.
 - `BACKUP DATABASE PLUS ARCHIVELOG`.
-- Política de retención por ventana: `RECOVERY WINDOW OF 14 DAYS`.
-- Validación mediante `RESTORE DATABASE PREVIEW`.
+- Retention policy based on a recovery window: `RECOVERY WINDOW OF 14 DAYS`.
+- Validation through `RESTORE DATABASE PREVIEW`.
 
-## Estructura del repositorio
+## Repository Structure
 
 ```text
 .
 ├── docs/
-│   ├── requerimientos/      # Caso de estudio y documento de proyecto final
-│   ├── reporte/             # Documentación final entregada
-│   └── notas/               # Notas técnicas operativas sanitizadas
-├── assets/diagrams/         # Diagramas extraídos de la documentación
+│   ├── requerimientos/      # Case study and final project requirements
+│   ├── reporte/             # Final project documentation
+│   └── notas/               # Sanitized technical notes
+├── assets/diagrams/         # Diagrams extracted from the documentation
 ├── scripts/
-│   ├── 00-host/             # Preparación del contenedor y filesystem
-│   ├── 01-cdb/              # Creación y configuración de CDB
-│   ├── 02-pdbs/             # PDBs, tablespaces y usuarios
-│   ├── 03-schema/           # DDL por módulo
-│   ├── 04-data/             # Carga inicial de datos
-│   ├── 05-daily-simulation/ # Simulación de carga diaria
-│   ├── 06-backups-rman/     # Backups RMAN
-│   └── 07-validation/       # Consultas al diccionario de datos
-└── legacy/                  # Notas/correcciones originales conservadas y sanitizadas
+│   ├── 00-host/             # Container and filesystem preparation
+│   ├── 01-cdb/              # CDB creation and configuration
+│   ├── 02-pdbs/             # PDBs, tablespaces, and users
+│   ├── 03-schema/           # Module-specific DDL
+│   ├── 04-data/             # Initial data loading
+│   ├── 05-daily-simulation/ # Daily workload simulation
+│   ├── 06-backups-rman/     # RMAN backup scripts
+│   └── 07-validation/       # Oracle data dictionary validation queries
+└── legacy/                  # Original notes and corrections, preserved and sanitized
 ```
 
-## Orden sugerido de ejecución
+## Suggested Execution Order
 
-> Nota: el entorno original ya no se incluye. Estos scripts documentan la implementación y pueden requerir ajustes de rutas, contraseñas y permisos antes de ejecutarse en un ambiente nuevo.
+> Note: the original Oracle/Docker environment is not included. These scripts document the implementation and may require path, password, and permission adjustments before being executed in a new environment.
 
 1. `scripts/00-host/`
 2. `scripts/01-cdb/`
 3. `scripts/02-pdbs/`
-4. `scripts/03-schema/productos/` y `scripts/03-schema/compras/`
-5. `scripts/04-data/productos/` y `scripts/04-data/compras/`
+4. `scripts/03-schema/productos/` and `scripts/03-schema/compras/`
+5. `scripts/04-data/productos/` and `scripts/04-data/compras/`
 6. `scripts/01-cdb/s-09-activa-block-change-tracking.sql`
 7. `scripts/06-backups-rman/`
 8. `scripts/05-daily-simulation/`
 9. `scripts/07-validation/consultas-diccionario.sql`
 
-## Seguridad
+## Security
 
-Las contraseñas reales fueron removidas y sustituidas por variables de SQL*Plus o variables de entorno. Para ejecutar localmente, usa `.env.example` como referencia y define tus propios valores.
+Real passwords were removed and replaced with SQL*Plus variables or environment variables. To run the project locally, use `.env.example` as a reference and define your own values.
 
-## Estado del proyecto
+## Project Status
 
-Este repositorio está preparado como evidencia académica y de portafolio. No incluye datafiles, backups físicos, FRA ni archivos binarios generados por Oracle.
+This repository is intended as academic and portfolio evidence. It does not include Oracle datafiles, physical backups, FRA files, or generated Oracle binary files.
+
+## Technologies Used
+
+- Oracle Database 23ai Free
+- Oracle Multitenant Architecture
+- SQL*Plus
+- RMAN
+- Docker
+- Bash
+- SQL
+- Oracle Data Dictionary Views
+
+## Author
+
+Academic project developed as part of an Advanced Databases course at Facultad de Ingeniería, UNAM.
